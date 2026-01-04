@@ -18,15 +18,13 @@ type Article struct {
 	Views        int            `gorm:"default:0"`
 	IsPublished  bool           `gorm:"default:false"`
 	PublishedAt  *time.Time     `gorm:"type:timestamptz"`
-	DeletedAt    gorm.DeletedAt `gorm:"index"`
 	CreatedAt    time.Time      `gorm:"type:timestamptz;default:current_timestamp"`
 	UpdatedAt    time.Time      `gorm:"type:timestamptz;default:current_timestamp"`
+	DeletedAt    gorm.DeletedAt `gorm:"index"`
 
 	// Relations (lazy loading)
 	Category Category `gorm:"foreignKey:CategoryID;constraint:OnDelete:RESTRICT"`
 	Author   User     `gorm:"foreignKey:AuthorID;constraint:OnDelete:SET NULL"`
-
-	gorm.Model
 }
 
 // TableName sets the insert table name for this struct type
