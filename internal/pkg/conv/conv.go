@@ -23,3 +23,11 @@ func StringToUint(s string) uint {
 	}
 	return uint(id)
 }
+
+func StringToUint64(s string) uint64 {
+	id, err := strconv.ParseUint(s, 10, 64)
+	if err != nil {
+		return 0
+	}
+	return id
+}
