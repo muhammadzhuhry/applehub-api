@@ -33,8 +33,8 @@ func RunServer() {
 		Format: "[${time}] ${ip} ${status} - ${latency} ${method} ${path}\n",
 	}))
 
-	// container := BuildContainer()
-	// SetupRoutes(app, container)
+	container := BuildContainer()
+	SetupRoutes(app, container)
 
 	port := cfg.App.AppPort
 	if port == "" {
