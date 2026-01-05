@@ -1,8 +1,13 @@
 package app
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"applehub-api/internal/config"
+	"applehub-api/internal/pkg/middleware"
 
-func SetupRoutes(app *fiber.App, container *Container) {
+	"github.com/gofiber/fiber/v2"
+)
+
+func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	// API Versioning
 	api := app.Group("/api/v1")
 
@@ -12,12 +17,16 @@ func SetupRoutes(app *fiber.App, container *Container) {
 
 	// User routes
 	user := api.Group("/user")
+
 	user.Post("/register", container.UserHandler.RegisterUser)
 	user.Get("/email/:email", container.UserHandler.GetUserByEmail)
 	user.Get("/:id", container.UserHandler.GetUserByID)
+	user.Post("/login", container.UserHandler.Login)
 
 	// Admin routes
-	admin := api.Group("/admin")
+	admin := api.Group("/admin", middleware.JWTProtected(cfg.JWT.Secret))
+
+	admin.Get("email/:email", container.UserHandler.GetUserByEmail)
 	admin.Post("/register-admin", container.UserHandler.RegisterAdmin)
 	admin.Post("/register-editor", container.UserHandler.RegisterEditor)
 	admin.Put("/update/:id", container.UserHandler.UpdateUser)
