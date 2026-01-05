@@ -7,7 +7,6 @@ import (
 	"applehub-api/internal/pkg/validator"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/log"
 )
 
 type UserHandler struct {
@@ -26,12 +25,10 @@ func (h *UserHandler) RegisterUser(c *fiber.Ctx) error {
 
 	req := user.RegisterInput{}
 	if err := c.BodyParser(&req); err != nil {
-		log.Errorf("[UserHandler] RegisterUser - 1: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
 
 	if err := validator.Validate(&req); err != nil {
-		log.Errorf("[UserHandler] RegisterUser - 2: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
@@ -43,7 +40,6 @@ func (h *UserHandler) RegisterUser(c *fiber.Ctx) error {
 	}
 
 	if err := h.service.Register(ctx, userModel); err != nil {
-		log.Errorf("[UserHandler] RegisterUser - 3: %v", err)
 		return err
 	}
 
@@ -58,12 +54,10 @@ func (h *UserHandler) RegisterEditor(c *fiber.Ctx) error {
 
 	req := user.RegisterInput{}
 	if err := c.BodyParser(&req); err != nil {
-		log.Errorf("[UserHandler] RegisterEditor - 1: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
 
 	if err := validator.Validate(&req); err != nil {
-		log.Errorf("[UserHandler] RegisterEditor - 2: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
@@ -75,7 +69,6 @@ func (h *UserHandler) RegisterEditor(c *fiber.Ctx) error {
 	}
 
 	if err := h.service.Register(ctx, userModel); err != nil {
-		log.Errorf("[UserHandler] RegisterEditor - 3: %v", err)
 		return err
 	}
 
@@ -90,12 +83,10 @@ func (h *UserHandler) RegisterAdmin(c *fiber.Ctx) error {
 
 	req := user.RegisterInput{}
 	if err := c.BodyParser(&req); err != nil {
-		log.Errorf("[UserHandler] RegisterAdmin - 1: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
 
 	if err := validator.Validate(&req); err != nil {
-		log.Errorf("[UserHandler] RegisterAdmin - 2: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
@@ -107,7 +98,6 @@ func (h *UserHandler) RegisterAdmin(c *fiber.Ctx) error {
 	}
 
 	if err := h.service.Register(ctx, userModel); err != nil {
-		log.Errorf("[UserHandler] RegisterAdmin - 3: %v", err)
 		return err
 	}
 
@@ -126,7 +116,6 @@ func (h *UserHandler) GetUserByEmail(c *fiber.Ctx) error {
 
 	data, err := h.service.GetByEmail(ctx, email)
 	if err != nil {
-		log.Errorf("[UserHandler] GetUserByEmail - 1: %v", err)
 		return err
 	}
 
@@ -155,7 +144,6 @@ func (h *UserHandler) GetUserByID(c *fiber.Ctx) error {
 
 	data, err := h.service.GetByID(ctx, id)
 	if err != nil {
-		log.Errorf("[UserHandler] GetUserByID - 1: %v", err)
 		return err
 	}
 
@@ -184,12 +172,10 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 
 	req := user.UpdateUserInput{}
 	if err := c.BodyParser(&req); err != nil {
-		log.Errorf("[UserHandler] UpdateUser - 1: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
 
 	if err := validator.Validate(&req); err != nil {
-		log.Errorf("[UserHandler] UpdateUser - 2: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
@@ -201,7 +187,6 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 	}
 
 	if err := h.service.UpdateUser(ctx, id, userModel); err != nil {
-		log.Errorf("[UserHandler] UpdateUser - 3: %v", err)
 		return err
 	}
 
@@ -221,7 +206,6 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 	id := conv.StringToUint64(param)
 
 	if err := h.service.DeleteUser(ctx, id); err != nil {
-		log.Errorf("[UserHandler] DeleteUser - 1: %v", err)
 		return err
 	}
 
@@ -235,18 +219,15 @@ func (h *UserHandler) Login(c *fiber.Ctx) error {
 
 	req := user.LoginInput{}
 	if err := c.BodyParser(&req); err != nil {
-		log.Errorf("[UserHandler] Login - 1: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
 
 	if err := validator.Validate(&req); err != nil {
-		log.Errorf("[UserHandler] Login - 2: %v", err)
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
 	token, err := h.service.Login(ctx, req.Email, req.Password)
 	if err != nil {
-		log.Errorf("[UserHandler] Login - 3: %v", err)
 		return err
 	}
 
