@@ -6,12 +6,17 @@ import (
 	"fmt"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/rs/zerolog/log"
 )
 
 func FiberErrorHandler(c *fiber.Ctx, err error) error {
 	// Default
 	status := fiber.StatusInternalServerError
-	body := fiber.Map{"message": "Internal server error"}
+	body := fiber.Map{
+		"success": false,
+		"code":    "ERROR_500",
+		"message": "Internal server error",
+	}
 
 	var appErr *apperr.AppError
 	if errors.As(err, &appErr) {
@@ -21,6 +26,19 @@ func FiberErrorHandler(c *fiber.Ctx, err error) error {
 			"code":    appErr.Code,
 			"message": appErr.Message,
 		}
+
+		ev := log.Error()
+		if status >= 400 && status < 500 {
+			ev = log.Warn()
+		}
+
+		ev.
+			Err(err).
+			Str("path", c.Path()).
+			Str("method", c.Method()).
+			Int("status", status).
+			Str("code", appErr.Code).
+			Msg("request failed")
 
 		return c.Status(status).JSON(body)
 	}
@@ -34,8 +52,28 @@ func FiberErrorHandler(c *fiber.Ctx, err error) error {
 			"message": fiberErr.Message,
 		}
 
+		ev := log.Error()
+		if status >= 400 && status < 500 {
+			ev = log.Warn()
+		}
+
+		ev.
+			Err(err).
+			Str("path", c.Path()).
+			Str("method", c.Method()).
+			Int("status", status).
+			Str("code", appErr.Code).
+			Msg("request failed")
+
 		return c.Status(status).JSON(body)
 	}
+
+	log.Error().
+		Err(err).
+		Str("path", c.Path()).
+		Str("method", c.Method()).
+		Int("status", status).
+		Msg("unhandled error")
 
 	// Error Generic
 	return c.Status(status).JSON(body)
