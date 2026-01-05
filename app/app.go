@@ -21,10 +21,7 @@ func RunServer() {
 	cfg := config.NewConfig()
 
 	app := fiber.New(fiber.Config{
-		ErrorHandler: func(c *fiber.Ctx, err error) error {
-			zerolog.Printf("Error: %v", err)
-			return c.Status(fiber.StatusInternalServerError).SendString("Internal Server Error")
-		},
+		ErrorHandler: FiberErrorHandler,
 	})
 
 	app.Use(recover.New())
