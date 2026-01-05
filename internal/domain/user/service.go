@@ -11,12 +11,14 @@ import (
 )
 
 type UserService struct {
-	repo ports.UserRepository
+	repo  ports.UserRepository
+	token ports.TokenProvider
 }
 
-func NewUserService(repo ports.UserRepository) *UserService {
+func NewUserService(repo ports.UserRepository, token ports.TokenProvider) *UserService {
 	return &UserService{
-		repo: repo,
+		repo:  repo,
+		token: token,
 	}
 }
 
@@ -107,4 +109,24 @@ func (s *UserService) DeleteUser(ctx context.Context, id uint64) error {
 	}
 
 	return nil
+}
+
+func (s *UserService) Login(ctx context.Context, email, password string) (string, error) {
+	user, err := s.repo.FindByEmail(ctx, email)
+	if err != nil {
+		log.Errorf("[UserService] Login - 1: %v", err)
+		return "", errors.New("Invalid email or password")
+	}
+
+	if !conv.CheckPasswordHash(password, user.PasswordHash) {
+		return "", errors.New("Invalid email or password")
+	}
+
+	token, err := s.token.GenerateAccessToken(user.ID, user.Role)
+	if err != nil {
+		log.Errorf("[UserService] Login - 2: %v", err)
+		return "", err
+	}
+
+	return token, nil
 }
