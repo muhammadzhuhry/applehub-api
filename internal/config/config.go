@@ -9,6 +9,12 @@ type App struct {
 	AppEnv  string `json:"app_env"`
 }
 
+type JWT struct {
+	Secret         string `json:"secret"`
+	Issuer         string `json:"issuer"`
+	ExpiresMinutes int    `json:"expires_minutes"`
+}
+
 type SqlDB struct {
 	Host           string `json:"host"`
 	Port           string `json:"port"`
@@ -26,6 +32,7 @@ type Redis struct {
 
 type Config struct {
 	App   App   `json:"app"`
+	JWT   JWT   `json:"jwt"`
 	SqlDB SqlDB `json:"sql_db"`
 	Redis Redis `json:"redis"`
 }
@@ -35,6 +42,11 @@ func NewConfig() *Config {
 		App: App{
 			AppPort: viper.GetString("APP_PORT"),
 			AppEnv:  viper.GetString("APP_ENV"),
+		},
+		JWT: JWT{
+			Secret:         viper.GetString("JWT_SECRET"),
+			Issuer:         viper.GetString("JWT_ISSUER"),
+			ExpiresMinutes: viper.GetInt("JWT_EXPIRES_MINUTES"),
 		},
 		SqlDB: SqlDB{
 			Host:           viper.GetString("DATABASE_HOST"),
