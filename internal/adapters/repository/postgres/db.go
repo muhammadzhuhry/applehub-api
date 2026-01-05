@@ -4,10 +4,14 @@ import (
 	"applehub-api/internal/config"
 	"applehub-api/internal/models"
 	"fmt"
+	logg "log"
+	"os"
+	"time"
 
-	"github.com/gofiber/fiber/v2/log"
+	"github.com/rs/zerolog/log"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	gormlogger "gorm.io/gorm/logger"
 )
 
 type Postgres struct {
@@ -17,11 +21,22 @@ type Postgres struct {
 func ConnectionPostgres(cfg config.Config) (*Postgres, error) {
 	connString := fmt.Sprintf("postgres://%s:%s@%s:%s/%s", cfg.SqlDB.User, cfg.SqlDB.Password, cfg.SqlDB.Host, cfg.SqlDB.Port, cfg.SqlDB.DBName)
 
+	newLogger := gormlogger.New(
+		logg.New(os.Stdout, "\r\n", logg.LstdFlags),
+		gormlogger.Config{
+			SlowThreshold:             200 * time.Millisecond,
+			LogLevel:                  gormlogger.Error,
+			IgnoreRecordNotFoundError: true,
+			Colorful:                  false,
+		},
+	)
+
 	db, err := gorm.Open(postgres.Open(connString), &gorm.Config{
 		TranslateError: true,
+		Logger:         newLogger,
 	})
 	if err != nil {
-		log.Errorf("[Postgres] ConnectionPostgres - 1: %v", err)
+		log.Error().Err(err).Msg("failed to connect postgres")
 		return nil, err
 	}
 
@@ -29,7 +44,7 @@ func ConnectionPostgres(cfg config.Config) (*Postgres, error) {
 	db.AutoMigrate(&models.User{}, &models.Article{}, &models.Category{})
 	sqlDB, err := db.DB()
 	if err != nil {
-		log.Errorf("[Postgres] ConnectionPostgres - 2: %v", err)
+		log.Error().Err(err).Msg("failed to get sql db from gorm")
 		return nil, err
 	}
 
