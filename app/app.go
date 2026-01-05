@@ -13,6 +13,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
+	"github.com/gofiber/fiber/v2/middleware/requestid"
 
 	zerolog "github.com/rs/zerolog/log"
 )
@@ -26,8 +27,9 @@ func RunServer() {
 
 	app.Use(recover.New())
 	app.Use(cors.New())
+	app.Use(requestid.New())
 	app.Use(logger.New(logger.Config{
-		Format: "[${time}] ${ip} ${status} - ${latency} ${method} ${path}\n",
+		Format: "[${time}] ${ip} ${status} ${locals:requestid}::: [${method}] ${path} ${latency}\n",
 	}))
 
 	container := BuildContainer()
