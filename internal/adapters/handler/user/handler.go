@@ -267,3 +267,35 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 		"message": "User deleted successfully",
 	})
 }
+
+func (h *UserHandler) Login(c *fiber.Ctx) error {
+	ctx := c.Context()
+
+	req := user.LoginInput{}
+	if err := c.BodyParser(&req); err != nil {
+		log.Errorf("[UserHandler] Login - 1: %v", err)
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err,
+		})
+	}
+
+	if err := validator.Validate(&req); err != nil {
+		log.Errorf("[UserHandler] Login - 2: %v", err)
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+
+	token, err := h.service.Login(ctx, req.Email, req.Password)
+	if err != nil {
+		log.Errorf("[UserHandler] Login - 3: %v", err)
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"message": "Invalid email or password",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"token":   token,
+		"message": "Login successful",
+	})
+}
