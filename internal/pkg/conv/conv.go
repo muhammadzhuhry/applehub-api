@@ -31,3 +31,11 @@ func StringToUint64(s string) uint64 {
 	}
 	return id
 }
+
+func UintToString(id uint) string {
+	return strconv.FormatUint(uint64(id), 10)
+}
+
+func Uint64ToString(id uint64) string {
+	return strconv.FormatUint(id, 10)
+}
