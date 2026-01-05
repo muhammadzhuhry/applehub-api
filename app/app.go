@@ -34,7 +34,7 @@ func RunServer() {
 	}))
 
 	container := BuildContainer()
-	SetupRoutes(app, container)
+	SetupRoutes(app, container, cfg)
 
 	port := cfg.App.AppPort
 	if port == "" {
