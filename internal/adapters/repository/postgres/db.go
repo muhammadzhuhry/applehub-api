@@ -17,7 +17,9 @@ type Postgres struct {
 func ConnectionPostgres(cfg config.Config) (*Postgres, error) {
 	connString := fmt.Sprintf("postgres://%s:%s@%s:%s/%s", cfg.SqlDB.User, cfg.SqlDB.Password, cfg.SqlDB.Host, cfg.SqlDB.Port, cfg.SqlDB.DBName)
 
-	db, err := gorm.Open(postgres.Open(connString), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(connString), &gorm.Config{
+		TranslateError: true,
+	})
 	if err != nil {
 		log.Errorf("[Postgres] ConnectionPostgres - 1: %v", err)
 		return nil, err

@@ -2,10 +2,11 @@ package user
 
 import (
 	"applehub-api/internal/models"
+	"applehub-api/internal/pkg/apperr"
 	"applehub-api/internal/pkg/conv"
 	"applehub-api/internal/ports"
 	"context"
-	"errors"
+	"fmt"
 
 	"github.com/gofiber/fiber/v2/log"
 )
@@ -23,16 +24,11 @@ func NewUserService(repo ports.UserRepository, token ports.TokenProvider) *UserS
 }
 
 func (s *UserService) Register(ctx context.Context, user models.User) error {
-	checkUser, err := s.repo.FindByEmail(ctx, user.Email)
-	if err == nil && checkUser != nil {
-		log.Errorf("[UserService] Register - 0: user with email %s already exists", user.Email)
-		return errors.New("Email already in use")
-	}
-
 	password, err := conv.HashPassword(user.PasswordHash)
 	if err != nil {
+		// Tech debt: hexagonal violation: need to remove log from fiber
 		log.Errorf("[UserService] Register - 1: %v", err)
-		return err
+		return fmt.Errorf("register: hash password: %w", err)
 	}
 
 	user.PasswordHash = password
@@ -50,7 +46,10 @@ func (s *UserService) GetByEmail(ctx context.Context, email string) (*models.Use
 	user, err := s.repo.FindByEmail(ctx, email)
 	if err != nil {
 		log.Errorf("[UserUsecase] GetByEmail - 1: %v", err)
-		return nil, err
+		return nil, fmt.Errorf("get user by email: %w", err)
+	}
+	if user == nil {
+		return nil, apperr.NotFound
 	}
 	return user, nil
 }
@@ -59,7 +58,10 @@ func (s *UserService) GetByID(ctx context.Context, id uint64) (*models.User, err
 	user, err := s.repo.FindByID(ctx, id)
 	if err != nil {
 		log.Errorf("[UserUsecase] GetByID - 1: %v", err)
-		return nil, err
+		return nil, fmt.Errorf("get user by id: %w", err)
+	}
+	if user == nil {
+		return nil, apperr.NotFound
 	}
 	return user, nil
 }
@@ -68,9 +70,13 @@ func (s *UserService) UpdateUser(ctx context.Context, id uint64, user models.Use
 	existing, err := s.repo.FindByID(ctx, id)
 	if err != nil {
 		log.Errorf("[UserService] UpdateUser - 1: %v", err)
-		return err
+		return fmt.Errorf("update user: find existing: %w", err)
+	}
+	if existing == nil {
+		return apperr.NotFound
 	}
 
+	// Apply patch
 	if user.Name != "" {
 		existing.Name = user.Name
 	}
@@ -83,7 +89,7 @@ func (s *UserService) UpdateUser(ctx context.Context, id uint64, user models.Use
 		password, err := conv.HashPassword(user.PasswordHash)
 		if err != nil {
 			log.Errorf("[UserService] UpdateUser - 2: %v", err)
-			return err
+			return fmt.Errorf("update user: hash password: %w", err)
 		}
 		existing.PasswordHash = password
 	}
@@ -98,16 +104,15 @@ func (s *UserService) UpdateUser(ctx context.Context, id uint64, user models.Use
 }
 
 func (s *UserService) DeleteUser(ctx context.Context, id uint64) error {
-	if _, err := s.repo.FindByID(ctx, id); err != nil {
+	// if _, err := s.repo.FindByID(ctx, id); err != nil {
+	// 	log.Errorf("[UserService] Delete - 1: %v", err)
+	// 	return err
+	// }
+
+	if err := s.repo.Delete(ctx, id); err != nil {
 		log.Errorf("[UserService] Delete - 1: %v", err)
 		return err
 	}
-
-	if err := s.repo.Delete(ctx, id); err != nil {
-		log.Errorf("[UserService] Delete - 2: %v", err)
-		return err
-	}
-
 	return nil
 }
 
@@ -115,17 +120,21 @@ func (s *UserService) Login(ctx context.Context, email, password string) (string
 	user, err := s.repo.FindByEmail(ctx, email)
 	if err != nil {
 		log.Errorf("[UserService] Login - 1: %v", err)
-		return "", errors.New("Invalid email or password")
+		return "", fmt.Errorf("login: find user: %w", err)
+	}
+
+	if user == nil {
+		return "", apperr.InvalidCredentials
 	}
 
 	if !conv.CheckPasswordHash(password, user.PasswordHash) {
-		return "", errors.New("Invalid email or password")
+		return "", apperr.InvalidCredentials
 	}
 
 	token, err := s.token.GenerateAccessToken(user.ID, user.Role)
 	if err != nil {
 		log.Errorf("[UserService] Login - 2: %v", err)
-		return "", err
+		return "", fmt.Errorf("login: generate token: %w", err)
 	}
 
 	return token, nil
