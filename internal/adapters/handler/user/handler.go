@@ -211,10 +211,38 @@ func (h *UserHandler) Login(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
-	token, err := h.service.Login(ctx, req.Email, req.Password)
+	userData, token, err := h.service.Login(ctx, req.Email, req.Password)
 	if err != nil {
 		return err
 	}
 
-	return response.Success(c, fiber.Map{"token": token}, "Login successfully")
+	resp := user.LoginResponse{
+		User: user.UserResponse{
+			ID:    userData.ID,
+			Email: userData.Email,
+			Name:  userData.Name,
+			Role:  userData.Role,
+		},
+		Token: token,
+	}
+
+	return response.Success(c, resp, "Login successfully")
 }
+
+// func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
+// 	ctx := c.Context()
+
+// 	// data, err := h.service.GetByID(ctx, id)
+// 	// if err != nil {
+// 	// 	return err
+// 	// }
+
+// 	// resp := user.UserResponse{
+// 	// 	ID:    data.ID,
+// 	// 	Email: data.Email,
+// 	// 	Name:  data.Name,
+// 	// 	Role:  data.Role,
+// 	// }
+
+// 	// return response.Success(c, resp, "User fetched successfully")
+// }
