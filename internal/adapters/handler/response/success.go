@@ -48,12 +48,21 @@ func NoContent(c *fiber.Ctx) error {
 	return c.SendStatus(fiber.StatusNoContent)
 }
 
-func Paginated(c *fiber.Ctx, items interface{}, total, page, limit int) error {
+func Paginated(c *fiber.Ctx, data interface{}, total, page, limit int, message string) error {
+	if page <= 0 {
+		page = 1
+	}
+
+	if limit <= 0 {
+		limit = 10
+	}
+
 	totalPages := int(math.Ceil(float64(total) / float64(limit)))
 
 	return c.JSON(PaginatedResponse{
 		Success: true,
-		Data:    items,
+		Message: message,
+		Data:    data,
 		Meta: PaginationMeta{
 			Page:       page,
 			Limit:      limit,
