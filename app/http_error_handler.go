@@ -9,22 +9,28 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+type ErrorResponse struct {
+	Success bool   `json:"success"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 func FiberErrorHandler(c *fiber.Ctx, err error) error {
 	// Default
 	status := fiber.StatusInternalServerError
-	body := fiber.Map{
-		"success": false,
-		"code":    "ERROR_500",
-		"message": "Internal server error",
+	body := ErrorResponse{
+		Success: false,
+		Code:    "ERROR_500",
+		Message: "Internal server error",
 	}
 
 	var appErr *apperr.AppError
 	if errors.As(err, &appErr) {
 		status = appErr.Status
-		body = fiber.Map{
-			"success": appErr.Success,
-			"code":    appErr.Code,
-			"message": appErr.Message,
+		body = ErrorResponse{
+			Success: false,
+			Code:    appErr.Code,
+			Message: appErr.Message,
 		}
 
 		ev := log.Error()
@@ -46,10 +52,10 @@ func FiberErrorHandler(c *fiber.Ctx, err error) error {
 	var fiberErr *fiber.Error
 	if errors.As(err, &fiberErr) {
 		status = fiberErr.Code
-		body = fiber.Map{
-			"success": false,
-			"code":    fmt.Sprintf("ERROR_%d", fiberErr.Code),
-			"message": fiberErr.Message,
+		body = ErrorResponse{
+			Success: false,
+			Code:    fmt.Sprintf("ERROR_%d", fiberErr.Code),
+			Message: fiberErr.Message,
 		}
 
 		ev := log.Error()
@@ -62,7 +68,7 @@ func FiberErrorHandler(c *fiber.Ctx, err error) error {
 			Str("path", c.Path()).
 			Str("method", c.Method()).
 			Int("status", status).
-			Str("code", appErr.Code).
+			Str("code", fmt.Sprintf("ERROR_%d", fiberErr.Code)).
 			Msg("request failed")
 
 		return c.Status(status).JSON(body)
