@@ -1,6 +1,7 @@
 package app
 
 import (
+	"applehub-api/internal/adapters/handler/response"
 	"applehub-api/internal/config"
 	"applehub-api/internal/pkg/middleware"
 
@@ -36,10 +37,8 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 
 // Health check
 func healthCheck(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{
-		"status":  "ok",
+	return response.Success(c, fiber.Map{
 		"version": "1.0.0",
 		"service": "AppleHub API",
-		"message": "Service is running smoothly",
-	})
+	}, "Service is running smoothly")
 }
