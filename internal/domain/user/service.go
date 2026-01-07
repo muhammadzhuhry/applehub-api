@@ -100,24 +100,33 @@ func (s *UserService) DeleteUser(ctx context.Context, id uint64) error {
 	return nil
 }
 
-func (s *UserService) Login(ctx context.Context, email, password string) (string, error) {
+func (s *UserService) Login(ctx context.Context, email, password string) (*models.User, string, error) {
 	user, err := s.repo.FindByEmail(ctx, email)
 	if err != nil {
-		return "", fmt.Errorf("login: find user: %w", err)
+		return nil, "", fmt.Errorf("login: find user: %w", err)
 	}
 
 	if user == nil {
-		return "", apperr.InvalidCredentials
+		return nil, "", apperr.InvalidCredentials
 	}
 
 	if !conv.CheckPasswordHash(password, user.PasswordHash) {
-		return "", apperr.InvalidCredentials
+		return nil, "", apperr.InvalidCredentials
 	}
 
 	token, err := s.token.GenerateAccessToken(user.ID, user.Role)
 	if err != nil {
-		return "", fmt.Errorf("login: generate token: %w", err)
+		return nil, "", fmt.Errorf("login: generate token: %w", err)
 	}
 
-	return token, nil
+	return user, token, nil
+}
+
+func (s *UserService) ListUsers(ctx context.Context, page int, limit int) ([]models.User, int, error) {
+	users, total, err := s.repo.ListUsers(ctx, page, limit)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return users, total, nil
 }
