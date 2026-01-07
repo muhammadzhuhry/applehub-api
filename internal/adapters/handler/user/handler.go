@@ -1,6 +1,7 @@
 package user
 
 import (
+	"applehub-api/internal/adapters/handler/response"
 	"applehub-api/internal/domain/user"
 	"applehub-api/internal/models"
 	"applehub-api/internal/pkg/conv"
@@ -43,9 +44,7 @@ func (h *UserHandler) RegisterUser(c *fiber.Ctx) error {
 		return err
 	}
 
-	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
-		"message": "User registered successfully",
-	})
+	return response.Created(c, nil, "User registered successfully")
 }
 
 // Register new user with role "editor"
@@ -72,9 +71,7 @@ func (h *UserHandler) RegisterEditor(c *fiber.Ctx) error {
 		return err
 	}
 
-	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
-		"message": "Editor registered successfully",
-	})
+	return response.Created(c, nil, "Editor registered successfully")
 }
 
 // Register new user with role "admin"
@@ -101,9 +98,7 @@ func (h *UserHandler) RegisterAdmin(c *fiber.Ctx) error {
 		return err
 	}
 
-	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
-		"message": "Admin registered successfully",
-	})
+	return response.Created(c, nil, "Admin registered successfully")
 }
 
 func (h *UserHandler) GetUserByEmail(c *fiber.Ctx) error {
@@ -126,10 +121,7 @@ func (h *UserHandler) GetUserByEmail(c *fiber.Ctx) error {
 		Role:  data.Role,
 	}
 
-	return c.Status(fiber.StatusOK).JSON(fiber.Map{
-		"data":    resp,
-		"message": "User fetched successfully",
-	})
+	return response.Success(c, resp, "User fetched successfully")
 }
 
 func (h *UserHandler) GetUserByID(c *fiber.Ctx) error {
@@ -154,10 +146,7 @@ func (h *UserHandler) GetUserByID(c *fiber.Ctx) error {
 		Role:  data.Role,
 	}
 
-	return c.Status(fiber.StatusOK).JSON(fiber.Map{
-		"data":    resp,
-		"message": "User fetched successfully",
-	})
+	return response.Success(c, resp, "User fetched successfully")
 }
 
 func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
@@ -190,9 +179,7 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 		return err
 	}
 
-	return c.Status(fiber.StatusOK).JSON(fiber.Map{
-		"message": "User updated successfully",
-	})
+	return response.Success(c, nil, "User updated successfully")
 }
 
 func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
@@ -209,9 +196,7 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 		return err
 	}
 
-	return c.Status(fiber.StatusOK).JSON(fiber.Map{
-		"message": "User deleted successfully",
-	})
+	return response.Success(c, nil, "User deleted successfully")
 }
 
 func (h *UserHandler) Login(c *fiber.Ctx) error {
@@ -231,8 +216,5 @@ func (h *UserHandler) Login(c *fiber.Ctx) error {
 		return err
 	}
 
-	return c.Status(fiber.StatusOK).JSON(fiber.Map{
-		"token":   token,
-		"message": "Login successful",
-	})
+	return response.Success(c, fiber.Map{"token": token}, "Login successfully")
 }
