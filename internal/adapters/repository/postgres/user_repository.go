@@ -87,3 +87,25 @@ func (u *UserRepository) Delete(ctx context.Context, id uint64) error {
 	}
 	return nil
 }
+
+// ListUsers implements [ports.UserRepository].
+func (u *UserRepository) ListUsers(ctx context.Context, page int, limit int) ([]models.User, int, error) {
+	offset := (page - 1) * limit
+
+	var users []models.User
+	var total int64
+
+	query := u.db.WithContext(ctx).Model(&models.User{})
+
+	// Get total count
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// Get paginated results
+	if err := query.Select("id", "name", "email", "role", "avatar_url").Limit(limit).Offset(offset).Find(&users).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return users, int(total), nil
+}
