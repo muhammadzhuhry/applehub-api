@@ -2,6 +2,7 @@ package conv
 
 import (
 	"strconv"
+	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -38,4 +39,8 @@ func UintToString(id uint) string {
 
 func Uint64ToString(id uint64) string {
 	return strconv.FormatUint(id, 10)
+}
+
+func ToLowerCase(s string) string {
+	return strings.ToLower(s)
 }
