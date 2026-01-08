@@ -23,6 +23,7 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	user.Get("/email/:email", container.UserHandler.GetUserByEmail)
 	user.Get("/:id", container.UserHandler.GetUserByID)
 	user.Post("/login", container.UserHandler.Login)
+	user.Get("/me", middleware.JWTProtected(cfg.JWT.Secret), container.UserHandler.GetProfile)
 
 	// Admin routes
 	admin := api.Group("/admin", middleware.JWTProtected(cfg.JWT.Secret))
@@ -33,6 +34,7 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	admin.Put("/:id", container.UserHandler.UpdateUser)
 	admin.Delete("/:id", container.UserHandler.DeleteUser)
 	admin.Get("/users", middleware.RequireRole("admin"), container.UserHandler.ListUsers)
+	admin.Get("/me", container.UserHandler.GetProfile)
 
 }
 
