@@ -89,21 +89,50 @@ func (u *UserRepository) Delete(ctx context.Context, id uint64) error {
 }
 
 // ListUsers implements [ports.UserRepository].
-func (u *UserRepository) ListUsers(ctx context.Context, page int, limit int) ([]models.User, int, error) {
+func (u *UserRepository) ListUsers(ctx context.Context, req ports.ListFilter) ([]models.User, int, error) {
+	limit := req.Limit
+	page := req.Page
 	offset := (page - 1) * limit
 
-	var users []models.User
-	var total int64
+	// Whitelist of sortable fields
+	sortColumns := map[string]string{
+		"id":         "id",
+		"name":       "name",
+		"email":      "email",
+		"role":       "role",
+		"created_at": "created_at",
+	}
 
-	query := u.db.WithContext(ctx).Model(&models.User{})
+	sortCol := sortColumns[req.SortBy]
+	if req.SortBy == "" {
+		sortCol = "created_at"
+	}
+
+	order := "DESC"
+	if req.SortOrder == "asc" {
+		order = "ASC"
+	}
+
+	query := u.db.WithContext(ctx).Model(&models.User{}).
+		Select("id", "name", "email", "role", "avatar_url")
+
+	// SEARCH
+	if req.Search != "" {
+		like := "%" + req.Search + "%"
+		query = query.Where("name ILIKE ? OR email ILIKE ?", like, like)
+	}
 
 	// Get total count
+	var total int64
+
 	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
-	// Get paginated results
-	if err := query.Select("id", "name", "email", "role", "avatar_url").Limit(limit).Offset(offset).Find(&users).Error; err != nil {
+	// Get paginated
+	var users []models.User
+
+	if err := query.Order(sortCol + " " + order).Limit(limit).Offset(offset).Find(&users).Error; err != nil {
 		return nil, 0, err
 	}
 
