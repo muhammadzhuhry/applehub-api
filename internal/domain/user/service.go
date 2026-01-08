@@ -123,6 +123,14 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*model
 }
 
 func (s *UserService) ListUsers(ctx context.Context, page int, limit int) ([]models.User, int, error) {
+	if page < 1 {
+		page = 1
+	}
+
+	if limit < 1 || limit > 100 {
+		limit = 10
+	}
+
 	users, total, err := s.repo.ListUsers(ctx, page, limit)
 	if err != nil {
 		return nil, 0, err
