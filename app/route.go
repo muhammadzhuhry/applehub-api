@@ -32,6 +32,7 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	admin.Post("/register-editor", container.UserHandler.RegisterEditor)
 	admin.Put("/update/:id", container.UserHandler.UpdateUser)
 	admin.Delete("/delete/:id", container.UserHandler.DeleteUser)
+	admin.Get("/users", container.UserHandler.ListUsers)
 
 }
 
