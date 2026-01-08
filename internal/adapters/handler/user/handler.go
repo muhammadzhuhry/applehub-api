@@ -24,7 +24,7 @@ func NewUserHandler(service user.UserService) *UserHandler {
 func (h *UserHandler) RegisterUser(c *fiber.Ctx) error {
 	ctx := c.Context()
 
-	req := user.RegisterInput{}
+	req := user.RegisterRequest{}
 	if err := c.BodyParser(&req); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
@@ -51,7 +51,7 @@ func (h *UserHandler) RegisterUser(c *fiber.Ctx) error {
 func (h *UserHandler) RegisterEditor(c *fiber.Ctx) error {
 	ctx := c.Context()
 
-	req := user.RegisterInput{}
+	req := user.RegisterRequest{}
 	if err := c.BodyParser(&req); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
@@ -78,7 +78,7 @@ func (h *UserHandler) RegisterEditor(c *fiber.Ctx) error {
 func (h *UserHandler) RegisterAdmin(c *fiber.Ctx) error {
 	ctx := c.Context()
 
-	req := user.RegisterInput{}
+	req := user.RegisterRequest{}
 	if err := c.BodyParser(&req); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
@@ -159,7 +159,7 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 
 	id := conv.StringToUint64(param)
 
-	req := user.UpdateUserInput{}
+	req := user.UpdateUserRequest{}
 	if err := c.BodyParser(&req); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
@@ -202,7 +202,7 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 func (h *UserHandler) Login(c *fiber.Ctx) error {
 	ctx := c.Context()
 
-	req := user.LoginInput{}
+	req := user.LoginRequest{}
 	if err := c.BodyParser(&req); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid body")
 	}
@@ -229,20 +229,41 @@ func (h *UserHandler) Login(c *fiber.Ctx) error {
 	return response.Success(c, resp, "Login successfully")
 }
 
-// func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
-// 	ctx := c.Context()
+func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
+	ctx := c.Context()
 
-// 	// data, err := h.service.GetByID(ctx, id)
-// 	// if err != nil {
-// 	// 	return err
-// 	// }
+	req := user.GetListRequest{}
+	if err := c.QueryParser(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "Invalid query parameters")
+	}
 
-// 	// resp := user.UserResponse{
-// 	// 	ID:    data.ID,
-// 	// 	Email: data.Email,
-// 	// 	Name:  data.Name,
-// 	// 	Role:  data.Role,
-// 	// }
+	if err := validator.Validate(&req); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
 
-// 	// return response.Success(c, resp, "User fetched successfully")
-// }
+	// Set default pagination values if not provided
+	if req.Page == 0 {
+		req.Page = 1
+	}
+
+	if req.Limit == 0 || req.Limit > 100 {
+		req.Limit = 10
+	}
+
+	users, total, err := h.service.ListUsers(ctx, req.Page, req.Limit)
+	if err != nil {
+		return err
+	}
+
+	var resp []user.UserResponse
+	for _, u := range users {
+		resp = append(resp, user.UserResponse{
+			ID:    u.ID,
+			Email: u.Email,
+			Name:  u.Name,
+			Role:  u.Role,
+		})
+	}
+
+	return response.Paginated(c, resp, total, req.Page, req.Limit, "Users fetched successfully")
+}
