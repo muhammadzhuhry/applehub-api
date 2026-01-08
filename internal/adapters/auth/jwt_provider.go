@@ -23,6 +23,7 @@ func NewJWTProvider(secret string, issuer string, expires time.Duration) *JWTPro
 
 type accessClaims struct {
 	Role string `json:"role"`
+	ID   uint64 `json:"id"`
 	jwt.RegisteredClaims
 }
 
@@ -31,6 +32,7 @@ func (p *JWTProvider) GenerateAccessToken(userID uint64, role string) (string, e
 
 	claims := accessClaims{
 		Role: role,
+		ID:   userID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    p.issuer,
 			Subject:   conv.Uint64ToString(userID),
