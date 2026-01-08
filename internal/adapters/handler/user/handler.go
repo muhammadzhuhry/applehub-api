@@ -6,6 +6,7 @@ import (
 	"applehub-api/internal/models"
 	"applehub-api/internal/pkg/conv"
 	"applehub-api/internal/pkg/validator"
+	"applehub-api/internal/ports"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -241,16 +242,15 @@ func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
-	// Set default pagination values if not provided
-	if req.Page == 0 {
-		req.Page = 1
+	payload := ports.ListFilter{
+		Page:      req.Page,
+		Limit:     req.Limit,
+		Search:    req.Search,
+		SortBy:    req.SortBy,
+		SortOrder: req.SortOrder,
 	}
 
-	if req.Limit == 0 || req.Limit > 100 {
-		req.Limit = 10
-	}
-
-	users, total, err := h.service.ListUsers(ctx, req.Page, req.Limit)
+	users, total, err := h.service.ListUsers(ctx, payload)
 	if err != nil {
 		return err
 	}

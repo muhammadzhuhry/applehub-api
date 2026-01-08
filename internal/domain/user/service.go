@@ -122,16 +122,24 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*model
 	return user, token, nil
 }
 
-func (s *UserService) ListUsers(ctx context.Context, page int, limit int) ([]models.User, int, error) {
-	if page < 1 {
-		page = 1
+func (s *UserService) ListUsers(ctx context.Context, req ports.ListFilter) ([]models.User, int, error) {
+	if req.Page < 1 {
+		req.Page = 1
 	}
 
-	if limit < 1 || limit > 100 {
-		limit = 10
+	if req.Limit < 1 || req.Limit > 100 {
+		req.Limit = 10
 	}
 
-	users, total, err := s.repo.ListUsers(ctx, page, limit)
+	if req.SortBy == "" {
+		req.SortBy = "created_at"
+	}
+
+	if req.SortOrder == "" {
+		req.SortOrder = "desc"
+	}
+
+	users, total, err := s.repo.ListUsers(ctx, req)
 	if err != nil {
 		return nil, 0, err
 	}
