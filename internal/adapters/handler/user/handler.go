@@ -7,8 +7,10 @@ import (
 	"applehub-api/internal/pkg/conv"
 	"applehub-api/internal/pkg/validator"
 	"applehub-api/internal/ports"
+	"fmt"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 type UserHandler struct {
@@ -266,4 +268,46 @@ func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
 	}
 
 	return response.Paginated(c, resp, total, req.Page, req.Limit, "Users fetched successfully")
+}
+
+func (h *UserHandler) GetProfile(c *fiber.Ctx) error {
+	ctx := c.Context()
+
+	raw := c.Locals("user")
+	token, ok := raw.(*jwt.Token)
+	if !ok || token == nil {
+		return fiber.NewError(fiber.StatusUnauthorized, "Unauthorized")
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	fmt.Println(claims)
+	if !ok {
+		return fiber.NewError(fiber.StatusUnauthorized, "Unauthorized")
+	}
+
+	userID, ok := claims["id"]
+	if !ok {
+		return fiber.NewError(fiber.StatusUnauthorized, "Unauthorized")
+	}
+
+	idFloat, ok := userID.(float64)
+	if !ok {
+		return fiber.NewError(fiber.StatusUnauthorized, "Unauthorized")
+	}
+
+	id := uint64(idFloat)
+
+	data, err := h.service.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	resp := user.UserResponse{
+		ID:    data.ID,
+		Email: data.Email,
+		Name:  data.Name,
+		Role:  data.Role,
+	}
+
+	return response.Success(c, resp, "Profile fetched successfully")
 }
