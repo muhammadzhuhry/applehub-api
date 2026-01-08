@@ -1,22 +1,27 @@
 package user
 
-type RegisterInput struct {
+type RegisterRequest struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=8"`
 	Name     string `json:"name" validate:"required"`
 	Role     string `json:"role,omitempty"`
 }
 
-type UpdateUserInput struct {
+type UpdateUserRequest struct {
 	Email    string `json:"email" validate:"omitempty,email"`
 	Password string `json:"password" validate:"omitempty,min=8"`
 	Name     string `json:"name" validate:"omitempty"`
 	Role     string `json:"role,omitempty"`
 }
 
-type LoginInput struct {
+type LoginRequest struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required"`
+}
+
+type GetListRequest struct {
+	Page  int `json:"page" validate:"omitempty,min=1"`
+	Limit int `json:"limit" validate:"omitempty,min=1,max=100"`
 }
 
 type UserResponse struct {
