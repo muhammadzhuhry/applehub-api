@@ -8,11 +8,15 @@ import (
 	domainUser "applehub-api/internal/domain/user"
 	"time"
 
+	handlerCategory "applehub-api/internal/adapters/handler/category"
+	domainCategory "applehub-api/internal/domain/category"
+
 	"github.com/gofiber/fiber/v2/log"
 )
 
 type Container struct {
-	UserHandler handlerUser.UserHandler
+	UserHandler     handlerUser.UserHandler
+	CategoryHandler handlerCategory.CategoryHandler
 }
 
 func BuildContainer() *Container {
@@ -35,7 +39,12 @@ func BuildContainer() *Container {
 	userService := domainUser.NewUserService(userRepo, jwtProvider)
 	userHandler := handlerUser.NewUserHandler(*userService)
 
+	categoryRepo := postgres.NewCategoryRepository(db)
+	categoryService := domainCategory.NewCategoryService(categoryRepo)
+	categoryHandler := handlerCategory.NewCategoryHandler(*categoryService)
+
 	return &Container{
-		UserHandler: *userHandler,
+		UserHandler:     *userHandler,
+		CategoryHandler: *categoryHandler,
 	}
 }
