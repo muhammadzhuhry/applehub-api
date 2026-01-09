@@ -26,15 +26,31 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	user.Get("/me", middleware.JWTProtected(cfg.JWT.Secret), container.UserHandler.GetProfile)
 
 	// Admin routes
-	admin := api.Group("/admin", middleware.JWTProtected(cfg.JWT.Secret))
+	admin := api.Group("/admin",
+		middleware.JWTProtected(cfg.JWT.Secret),
+		middleware.RequireRole("admin"),
+	)
 
 	admin.Get("/email/:email", container.UserHandler.GetUserByEmail)
 	admin.Post("/register-admin", container.UserHandler.RegisterAdmin)
 	admin.Post("/register-editor", container.UserHandler.RegisterEditor)
 	admin.Put("/:id", container.UserHandler.UpdateUser)
 	admin.Delete("/:id", container.UserHandler.DeleteUser)
-	admin.Get("/users", middleware.RequireRole("admin"), container.UserHandler.ListUsers)
+	admin.Get("/users", container.UserHandler.ListUsers)
 	admin.Get("/me", container.UserHandler.GetProfile)
+
+	// Category routes
+	// Create, Update, Delete, List, Detail - Admin & Editor
+	// Get by slug, Get all, Get by id, Get articles by category - Public
+
+	protectedCategory := api.Group("/categories",
+		middleware.JWTProtected(cfg.JWT.Secret),
+		middleware.RequireAnyRole("admin", "editor"),
+	)
+
+	protectedCategory.Post("/", container.CategoryHandler.CreateCategory)
+	protectedCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
+	protectedCategory.Get("/slug/:slug", container.CategoryHandler.GetCategoryBySlug)
 
 }
 
