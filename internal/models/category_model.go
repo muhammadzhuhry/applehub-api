@@ -11,7 +11,7 @@ type Category struct {
 	Name        string         `gorm:"type:varchar(100);unique;not null;size:100"`
 	Slug        string         `gorm:"type:varchar(100);uniqueIndex:idx_categories_slug;not null;size:100"`
 	Description *string        `gorm:"type:text"`
-	Color       *string        `gorm:"type:varchar(7);default:'#000000';size:7"`
+	Color       string         `gorm:"type:varchar(7);not_null;default:'#000000';size:7"`
 	CreatedAt   time.Time      `gorm:"type:timestamptz;default:current_timestamp"`
 	UpdatedAt   time.Time      `gorm:"type:timestamptz;default:current_timestamp"`
 	DeletedAt   gorm.DeletedAt `gorm:"index"`
