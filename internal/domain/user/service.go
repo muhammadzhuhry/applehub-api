@@ -122,7 +122,7 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*model
 	return user, token, nil
 }
 
-func (s *UserService) ListUsers(ctx context.Context, req ports.ListFilter) ([]models.User, int, error) {
+func (s *UserService) ListUsers(ctx context.Context, req ports.UserListFilter) ([]models.User, int, error) {
 	if req.Page < 1 {
 		req.Page = 1
 	}

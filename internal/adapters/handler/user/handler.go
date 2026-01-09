@@ -244,7 +244,7 @@ func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
-	payload := ports.ListFilter{
+	payload := ports.UserListFilter{
 		Page:      req.Page,
 		Limit:     req.Limit,
 		Search:    req.Search,
