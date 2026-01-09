@@ -89,7 +89,7 @@ func (u *UserRepository) Delete(ctx context.Context, id uint64) error {
 }
 
 // ListUsers implements [ports.UserRepository].
-func (u *UserRepository) ListUsers(ctx context.Context, req ports.ListFilter) ([]models.User, int, error) {
+func (u *UserRepository) ListUsers(ctx context.Context, req ports.UserListFilter) ([]models.User, int, error) {
 	limit := req.Limit
 	page := req.Page
 	offset := (page - 1) * limit
