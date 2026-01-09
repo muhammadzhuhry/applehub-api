@@ -44,3 +44,10 @@ func Uint64ToString(id uint64) string {
 func ToLowerCase(s string) string {
 	return strings.ToLower(s)
 }
+
+func Slugify(s string) string {
+	s = strings.ToLower(s)
+	s = strings.ReplaceAll(s, " ", "-")
+	s = strings.ReplaceAll(s, "_", "-")
+	return s
+}
