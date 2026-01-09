@@ -51,6 +51,15 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	protectedCategory.Post("/", container.CategoryHandler.CreateCategory)
 	protectedCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
 	protectedCategory.Get("/slug/:slug", container.CategoryHandler.GetCategoryBySlug)
+	protectedCategory.Put("/:id", container.CategoryHandler.UpdateCategory)
+	protectedCategory.Delete("/:id", container.CategoryHandler.DeleteCategory)
+	protectedCategory.Get("/", container.CategoryHandler.ListCategories)
+
+	publicCategory := api.Group("/categories")
+
+	publicCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
+	publicCategory.Get("/slug/:slug", container.CategoryHandler.GetCategoryBySlug)
+	publicCategory.Get("/", container.CategoryHandler.ListCategories)
 
 }
 
