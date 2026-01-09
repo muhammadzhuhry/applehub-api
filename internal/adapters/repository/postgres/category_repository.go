@@ -75,10 +75,10 @@ func (c *CategoryRepository) ListCategories(ctx context.Context, req ports.Categ
 
 	// Whitelist sorting fields
 	sortColumns := map[string]string{
-		"id":        "id",
-		"name":      "name",
-		"slug":      "slug",
-		"createdAt": "created_at",
+		"id":         "id",
+		"name":       "name",
+		"slug":       "slug",
+		"created_at": "created_at",
 	}
 
 	sortCol := sortColumns[req.SortBy]
