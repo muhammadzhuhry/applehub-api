@@ -72,6 +72,11 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	protectedArticle.Post("/", container.ArticleHandler.CreateArticle)
 	protectedArticle.Get("/slug/:slug", container.ArticleHandler.GetArticleBySlug)
 	protectedArticle.Get("/:id", container.ArticleHandler.GetArticleByID)
+	protectedArticle.Put("/:id", container.ArticleHandler.UpdateArticle)
+	protectedArticle.Delete("/:id", container.ArticleHandler.DeleteArticle)
+	protectedArticle.Get("/", container.ArticleHandler.ListArticles)
+	protectedArticle.Post("/:id/publish", container.ArticleHandler.PublishArticle)
+	protectedArticle.Post("/:id/unpublish", container.ArticleHandler.UnpublishArticle)
 
 }
 
