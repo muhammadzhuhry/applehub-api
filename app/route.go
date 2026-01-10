@@ -49,17 +49,29 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 	)
 
 	protectedCategory.Post("/", container.CategoryHandler.CreateCategory)
-	protectedCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
 	protectedCategory.Get("/slug/:slug", container.CategoryHandler.GetCategoryBySlug)
+	protectedCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
 	protectedCategory.Put("/:id", container.CategoryHandler.UpdateCategory)
 	protectedCategory.Delete("/:id", container.CategoryHandler.DeleteCategory)
 	protectedCategory.Get("/", container.CategoryHandler.ListCategories)
 
-	publicCategory := api.Group("/categories")
+	publicCategory := public.Group("/categories")
 
-	publicCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
 	publicCategory.Get("/slug/:slug", container.CategoryHandler.GetCategoryBySlug)
+	publicCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
 	publicCategory.Get("/", container.CategoryHandler.ListCategories)
+
+	// Article routes
+	// Create, Update, Delete, List, Detail, Publish/Unpublish - Admin & Editor
+	// Get by slug, Get list, Get by id, Get latest article - Public
+	protectedArticle := api.Group("/articles",
+		middleware.JWTProtected(cfg.JWT.Secret),
+		middleware.RequireAnyRole("admin", "editor"),
+	)
+
+	protectedArticle.Post("/", container.ArticleHandler.CreateArticle)
+	protectedArticle.Get("/slug/:slug", container.ArticleHandler.GetArticleBySlug)
+	protectedArticle.Get("/:id", container.ArticleHandler.GetArticleByID)
 
 }
 
