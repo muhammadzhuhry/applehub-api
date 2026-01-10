@@ -99,7 +99,7 @@ func (a *ArticleRepository) ListArticles(ctx context.Context, req ports.ArticleL
 	}
 
 	query := a.db.WithContext(ctx).Model(&models.Article{}).
-		Select("id", "title", "slug", "content", "author_id", "category_id", "is_published", "created_at", "updated_at")
+		Select("id", "title", "slug", "excerpt", "content", "category_id", "author_id", "is_published")
 
 	// Search
 	if req.Search != "" {
@@ -114,11 +114,12 @@ func (a *ArticleRepository) ListArticles(ctx context.Context, req ports.ArticleL
 
 	var articles []models.Article
 
-	if err := query.Order(sortCol + " " + order).Limit(limit).
+	err := query.Order(sortCol + " " + order).Limit(limit).
 		Offset(offset).
 		Preload("Author").
 		Preload("Category").
-		Find(&articles).Error; err != nil {
+		Find(&articles).Error
+	if err != nil {
 		return nil, 0, err
 	}
 
