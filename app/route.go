@@ -48,12 +48,12 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 		middleware.RequireAnyRole("admin", "editor"),
 	)
 
+	protectedCategory.Get("/", container.CategoryHandler.ListCategories)
 	protectedCategory.Post("/", container.CategoryHandler.CreateCategory)
 	protectedCategory.Get("/slug/:slug", container.CategoryHandler.GetCategoryBySlug)
 	protectedCategory.Get("/:id", container.CategoryHandler.GetCategoryByID)
 	protectedCategory.Put("/:id", container.CategoryHandler.UpdateCategory)
 	protectedCategory.Delete("/:id", container.CategoryHandler.DeleteCategory)
-	protectedCategory.Get("/", container.CategoryHandler.ListCategories)
 
 	publicCategory := public.Group("/categories")
 
@@ -69,12 +69,12 @@ func SetupRoutes(app *fiber.App, container *Container, cfg *config.Config) {
 		middleware.RequireAnyRole("admin", "editor"),
 	)
 
+	protectedArticle.Get("/", container.ArticleHandler.ListArticles)
 	protectedArticle.Post("/", container.ArticleHandler.CreateArticle)
 	protectedArticle.Get("/slug/:slug", container.ArticleHandler.GetArticleBySlug)
 	protectedArticle.Get("/:id", container.ArticleHandler.GetArticleByID)
 	protectedArticle.Put("/:id", container.ArticleHandler.UpdateArticle)
 	protectedArticle.Delete("/:id", container.ArticleHandler.DeleteArticle)
-	protectedArticle.Get("/", container.ArticleHandler.ListArticles)
 	protectedArticle.Post("/:id/publish", container.ArticleHandler.PublishArticle)
 	protectedArticle.Post("/:id/unpublish", container.ArticleHandler.UnpublishArticle)
 
